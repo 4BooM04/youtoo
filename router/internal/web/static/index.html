@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YouToo Library Sync</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div>
+        <h1>YouToo Library Sync</h1>
+        <p class="muted">GL-MT6000 External Drive Sync via dynamic VPN rotation</p>
+      </div>
+      <div class="vpn-box">
+        <div id="vpn-pills" class="vpn-pills">
+          <span class="pill warn">Checking VPNs...</span>
+        </div>
+        <button id="btn-vpn-refresh" class="btn small">Refresh</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>1. Target Drive Folder</h2>
+        <div class="path-bar">
+          <code id="current-path">...</code>
+          <div class="path-actions">
+            <button id="btn-up" class="btn small" disabled>Up</button>
+            <button id="btn-mkdir" class="btn small">+ New Folder</button>
+          </div>
+        </div>
+        <div id="dir-list" class="dir-list"></div>
+        <div class="selected-dest">
+          Selected destination: <strong id="selected-dest">—</strong>
+          <span id="dest-perm" class="pill hidden">Read-only</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Upload library.json &amp; Auth Pool</h2>
+        <label id="dropzone" class="dropzone">
+          <input id="file-input" type="file" accept=".json,application/json" hidden />
+          <span id="file-label">Drop <code>library.json</code> here or click to choose</span>
+        </label>
+
+        <div id="diff-box" class="diff-grid hidden">
+          <div class="metric"><span>Total</span><strong id="diff-total">0</strong></div>
+          <div class="metric"><span>Existing</span><strong id="diff-existing">0</strong></div>
+          <div class="metric"><span>To Download</span><strong id="diff-new">0</strong></div>
+        </div>
+
+        <div class="cookies-panel">
+          <div class="cookies-head">
+            <h3>Cookies Pool (Anti-Bot Auth)</h3>
+            <label class="btn small upload-btn">
+              <input id="cookie-file-input" type="file" accept=".txt,text/plain" multiple hidden />
+              + Upload cookies.txt
+            </label>
+          </div>
+          <div id="cookie-list" class="cookie-list">
+            <div class="muted">No cookie files uploaded (anonymous mode).</div>
+          </div>
+          <div id="cookie-pairing-hint" class="hint-banner hidden"></div>
+          <label class="browser-cookie-field">
+            <span>Optional <code>--cookies-from-browser</code> specs (comma-separated)</span>
+            <input id="opt-browser-cookies" type="text" placeholder="e.g. chrome:Default,chrome:Profile 1" />
+            <small class="muted">Works on desktop or mounted profile paths (<code>firefox:/path</code>). On the headless GL-MT6000 router, upload <code>cookies.txt</code> above or run <code>./deploy/export-cookies.sh</code> on your Mac.</small>
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <label>
+            Workers (1–4)
+            <input id="opt-workers" type="number" min="1" max="4" value="1" />
+          </label>
+          <label>
+            Min Delay (ms)
+            <input id="opt-min-delay" type="number" min="500" step="500" value="2000" />
+          </label>
+          <label>
+            Max Delay (ms)
+            <input id="opt-max-delay" type="number" min="1000" step="500" value="5000" />
+          </label>
+        </div>
+
+        <div class="controls">
+          <button id="btn-start" class="btn primary" disabled>Start Sync</button>
+          <button id="btn-pause" class="btn" disabled>Pause</button>
+          <button id="btn-resume" class="btn hidden">Resume</button>
+          <button id="btn-cancel" class="btn danger" disabled>Cancel</button>
+          <button id="btn-retry" class="btn hidden">Retry Failed</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="progress-head">
+        <h2>3. Sync Status</h2>
+        <span id="job-state" class="pill">idle</span>
+      </div>
+
+      <div id="alert-box" class="alert hidden"></div>
+
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+      </div>
+
+      <div class="diff-grid">
+        <div class="metric"><span>Completed</span><strong id="st-completed">0</strong></div>
+        <div class="metric"><span>Skipped</span><strong id="st-existing">0</strong></div>
+        <div class="metric"><span>Queued</span><strong id="st-queued">0</strong></div>
+        <div class="metric"><span>Failed</span><strong id="st-failed">0</strong></div>
+      </div>
+
+      <div class="sub-panel">
+        <div class="sub-head">
+          <h3>Workers</h3>
+          <span id="st-current" class="muted">Idle</span>
+        </div>
+        <div id="worker-list" class="worker-list"></div>
+      </div>
+
+      <div class="sub-panel">
+        <div class="sub-head">
+          <h3>Songs</h3>
+          <div class="track-toolbar">
+            <div id="track-filters" class="filter-pills">
+              <button class="filter-btn active" data-filter="all">All <span id="cnt-all">0</span></button>
+              <button class="filter-btn" data-filter="active">Active <span id="cnt-active">0</span></button>
+              <button class="filter-btn" data-filter="queued">Queued <span id="cnt-queued">0</span></button>
+              <button class="filter-btn" data-filter="completed">Done <span id="cnt-completed">0</span></button>
+              <button class="filter-btn" data-filter="failed">Failed <span id="cnt-failed">0</span></button>
+              <button class="filter-btn" data-filter="skipped">Skipped <span id="cnt-skipped">0</span></button>
+            </div>
+            <input id="track-search" class="search-input" type="search" placeholder="Filter song, artist, album..." />
+          </div>
+        </div>
+        <div id="track-truncated" class="muted hidden"></div>
+        <div id="track-list" class="track-list"></div>
+      </div>
+
+      <pre id="log-view" class="logs"></pre>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

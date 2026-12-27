@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YouToo Extractor</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>YouToo</h1>
+        <p class="sub">Passive YouTube Music Capture</p>
+      </div>
+      <span id="status-badge" class="badge idle">Idle</span>
+    </header>
+
+    <div id="tab-warning" class="banner hidden">
+      Open <strong>music.youtube.com/library/songs</strong> to auto-scroll &amp; capture.
+    </div>
+
+    <div class="mode-switch" role="group" aria-label="Capture source">
+      <button id="mode-page" class="mode-btn active" type="button">Page / Library</button>
+      <button id="mode-queue" class="mode-btn" type="button">Playing Queue</button>
+    </div>
+
+    <div id="queue-warning" class="banner hidden">
+      Unfold the player queue (<strong>Up Next</strong>) at the bottom of YouTube Music to capture it.
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="label">Artists</span>
+        <span id="stat-artists" class="value">0</span>
+      </div>
+      <div class="stat">
+        <span class="label">Albums</span>
+        <span id="stat-albums" class="value">0</span>
+      </div>
+      <div class="stat">
+        <span class="label">Tracks</span>
+        <span id="stat-tracks" class="value">0</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btn-toggle" class="btn primary">Start Auto-Scroll</button>
+      <button id="btn-scan-queue" class="btn secondary hidden">Capture Loaded Queue Now</button>
+      <button id="btn-export" class="btn secondary">Download library.json</button>
+      <button id="btn-export-cookies" class="btn secondary">Download cookies.txt</button>
+      <button id="btn-reset" class="btn danger">Clear Captured Data</button>
+    </div>
+
+    <div id="cookie-status" class="hint hidden"></div>
+
+    <p id="hint" class="hint">
+      Passively records responses as YouTube Music loads them. Human-paced scrolling (1.4s–3.2s jitter). Zero synthetic API calls.
+    </p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

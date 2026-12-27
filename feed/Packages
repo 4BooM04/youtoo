@@ -1,0 +1,11 @@
+Package: youtoo
+Version: 1.0.0
+Depends: ffmpeg, ffprobe, ca-certificates, ca-bundle, curl
+Section: sound
+Architecture: aarch64_cortex-a53
+Installed-Size: 6232
+Filename: youtoo_1.0.0_aarch64_cortex-a53.ipk
+Size: 2562544
+SHA256sum: d456ff0270ddb9f3e735b2d8d67524a12960b7bf8486ed34739e8833f787b589
+Description: YouToo library sync service
+

@@ -1,0 +1,8 @@
+.DS_Store
+*.log
+*.tmp
+*.key
+*.sec
+/tmp/
+router/youtoo
+router/youtoo-*
