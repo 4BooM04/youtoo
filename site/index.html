@@ -226,11 +226,11 @@ opkg update</code></pre>
         <pre><code>opkg update && opkg upgrade youtoo</code></pre>
         <button class="copy-btn" data-copy="opkg update && opkg upgrade youtoo">Copy</button>
       </div>
-      <p style="margin-top: 12px;"><strong>Firmware upgrades:</strong></p>
+      <p style="margin-top: 12px;"><strong>Firmware upgrades (fully automatic):</strong></p>
       <ul>
-        <li>Keep <strong>Keep Settings</strong> enabled during firmware upgrade.</li>
-        <li><code>/lib/upgrade/keep.d/youtoo</code> and <code>/etc/sysupgrade.conf</code> preserve the binary, init script, cookies, feed config, signing keys, and <code>/usr/libexec/youtoo/restore.sh</code>.</li>
-        <li>After reboot, <code>/etc/rc.local</code> runs <code>restore.sh --auto</code> to reinstall any wiped dependencies (<code>ffmpeg</code>, Python 3.12, <code>mutagen</code>, <code>yt-dlp</code>) and restart <code>youtoo</code> automatically.</li>
+        <li>No manual commands needed after a firmware upgrade — just keep <strong>Keep Settings</strong> checked when upgrading.</li>
+        <li><code>/lib/upgrade/keep.d/youtoo</code> and <code>/etc/sysupgrade.conf</code> automatically preserve the binary, init script, cookies, feed config, signing keys, and <code>/usr/libexec/youtoo/restore.sh</code>.</li>
+        <li>On boot, OpenWrt automatically triggers the installed <code>/etc/rc.local</code> hook (<code>restore.sh --auto</code>) in the background to reinstall any wiped dependencies (<code>ffmpeg</code>, Python 3.12, <code>mutagen</code>, <code>yt-dlp</code>) and restart <code>youtoo</code> with zero manual intervention.</li>
       </ul>
       <dl class="kv">
         <dt>Feed URL</dt>
