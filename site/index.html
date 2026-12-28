@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YouToo — Router Plugin Setup</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #171b24;
+      --border: #262c3a;
+      --text: #e6eaf2;
+      --muted: #939db2;
+      --accent: #4f8cff;
+      --ok: #3ddc97;
+      --code-bg: #0b0d12;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    header {
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: #1d2433;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.ok { color: var(--ok); border-color: rgba(61, 220, 151, 0.35); }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(79, 140, 255, 0.16);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    p, li { color: var(--text); font-size: 0.94rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    ol, ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    .code-wrap {
+      position: relative;
+      margin: 10px 0 6px;
+    }
+    pre {
+      margin: 0;
+      padding: 12px 76px 12px 14px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #dbe4ff;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #1b2130;
+      color: var(--text);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: #fff; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    details { margin-top: 10px; }
+    summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.88rem;
+      user-select: none;
+    }
+    .kv {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 6px 12px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+    .kv dt { color: var(--muted); }
+    .kv dd { margin: 0; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>YouToo Router Plugin</h1>
+      <p class="subtitle">OpenWrt / GL-MT6000 (<code>aarch64_cortex-a53</code>) <code>opkg</code> feed &amp; installation guide</p>
+      <div class="badges">
+        <span class="badge ok">Signed opkg feed</span>
+        <span class="badge">Arch: aarch64_cortex-a53</span>
+        <span class="badge">Auto VPN discovery</span>
+        <span class="badge">Firmware-upgrade safe</span>
+      </div>
+    </header>
+
+    <section>
+      <h2><span class="step-num">1</span>Add the <code>opkg</code> Repository on the Router</h2>
+      <p>SSH into your router (<code>ssh root@192.168.8.1</code>) and run:</p>
+      <div class="code-wrap">
+        <pre><code>curl -fsSL https://raw.githubusercontent.com/4BooM04/youtoo/main/deploy/add-feed.sh | sh</code></pre>
+        <button class="copy-btn" data-copy="curl -fsSL https://raw.githubusercontent.com/4BooM04/youtoo/main/deploy/add-feed.sh | sh">Copy</button>
+      </div>
+      <p class="muted">Installs the <code>usign</code> public key (<code>9bace86697530b9a</code>), registers the feed in <code>/etc/opkg/customfeeds.conf</code>, adds both to <code>/etc/sysupgrade.conf</code>, and runs <code>opkg update</code>.</p>
+
+      <details>
+        <summary>Manual feed setup (without running the script)</summary>
+        <div class="code-wrap">
+          <pre><code>mkdir -p /etc/opkg/keys
+curl -fsSL https://raw.githubusercontent.com/4BooM04/youtoo/main/feed/9bace86697530b9a -o /etc/opkg/keys/9bace86697530b9a
+echo "src/gz youtoo https://raw.githubusercontent.com/4BooM04/youtoo/main/feed" >> /etc/opkg/customfeeds.conf
+opkg update</code></pre>
+          <button class="copy-btn" data-copy='mkdir -p /etc/opkg/keys && curl -fsSL https://raw.githubusercontent.com/4BooM04/youtoo/main/feed/9bace86697530b9a -o /etc/opkg/keys/9bace86697530b9a && echo "src/gz youtoo https://raw.githubusercontent.com/4BooM04/youtoo/main/feed" >> /etc/opkg/customfeeds.conf && opkg update'>Copy</button>
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <h2><span class="step-num">2</span>Install the <code>youtoo</code> Plugin</h2>
+      <p><strong>Option A — GL.iNet Web UI (Plug-ins section):</strong></p>
+      <ol>
+        <li>Open your router admin UI and go to <strong>Applications → Plug-ins</strong>.</li>
+        <li>Click <strong>Update</strong> to refresh package lists.</li>
+        <li>Search for <code>youtoo</code> and click <strong>Install</strong>.</li>
+      </ol>
+      <p style="margin-top: 14px;"><strong>Option B — SSH command:</strong></p>
+      <div class="code-wrap">
+        <pre><code>opkg update && opkg install youtoo</code></pre>
+        <button class="copy-btn" data-copy="opkg update && opkg install youtoo">Copy</button>
+      </div>
+      <p class="muted">Automatically installs <code>ffmpeg</code>, <code>ffprobe</code>, <code>ca-certificates</code>, <code>ca-bundle</code>, <code>curl</code>, Python 3.12, <code>mutagen</code>, and <code>yt-dlp</code>, configures per-VPN kill-switches, and starts the service.</p>
+    </section>
+
+    <section>
+      <h2><span class="step-num">3</span>Open the Web UI &amp; Verify VPNs</h2>
+      <p>Open <a href="http://192.168.8.1:9093">http://192.168.8.1:9093</a> from your LAN.</p>
+      <ul>
+        <li>Default storage folder: <code>/tmp/mountd/disk1_part1/Download/music</code>.</li>
+        <li><strong>Auto VPN</strong> mode dynamically discovers all enabled VPN clients (<code>wgclient*</code>, <code>ovpnclient*</code>) and rotates per track.</li>
+        <li>Check VPN status via CLI anytime:</li>
+      </ul>
+      <div class="code-wrap">
+        <pre><code>youtoo check-vpn</code></pre>
+        <button class="copy-btn" data-copy="youtoo check-vpn">Copy</button>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="step-num">4</span>Chrome Extension (Unpacked)</h2>
+      <ol>
+        <li>Download <code>youtoo-extension-*.zip</code> from <a href="https://github.com/4BooM04/youtoo/releases/latest">GitHub Releases</a> and unzip it.</li>
+        <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
+        <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+        <li>Open <code>music.youtube.com</code> to export <code>library.json</code> and <code>youtube-cookies.txt</code>, then upload them in the router Web UI.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2><span class="step-num">5</span>Upgrading &amp; Surviving Firmware Updates</h2>
+      <p><strong>Upgrade plugin to latest release:</strong></p>
+      <div class="code-wrap">
+        <pre><code>opkg update && opkg upgrade youtoo</code></pre>
+        <button class="copy-btn" data-copy="opkg update && opkg upgrade youtoo">Copy</button>
+      </div>
+      <p style="margin-top: 12px;"><strong>Firmware upgrades:</strong></p>
+      <ul>
+        <li>Keep <strong>Keep Settings</strong> enabled during firmware upgrade.</li>
+        <li><code>/lib/upgrade/keep.d/youtoo</code> and <code>/etc/sysupgrade.conf</code> preserve the binary, init script, cookies, feed config, signing keys, and <code>/usr/libexec/youtoo/restore.sh</code>.</li>
+        <li>After reboot, <code>/etc/rc.local</code> runs <code>restore.sh --auto</code> to reinstall any wiped dependencies (<code>ffmpeg</code>, Python 3.12, <code>mutagen</code>, <code>yt-dlp</code>) and restart <code>youtoo</code> automatically.</li>
+      </ul>
+      <dl class="kv">
+        <dt>Feed URL</dt>
+        <dd><code>https://raw.githubusercontent.com/4BooM04/youtoo/main/feed</code></dd>
+        <dt>Key ID</dt>
+        <dd><code>9bace86697530b9a</code></dd>
+        <dt>Releases</dt>
+        <dd><a href="https://github.com/4BooM04/youtoo/releases">github.com/4BooM04/youtoo/releases</a></dd>
+      </dl>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.getAttribute("data-copy") || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          const prev = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        } catch {
+          btn.textContent = "Failed";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
