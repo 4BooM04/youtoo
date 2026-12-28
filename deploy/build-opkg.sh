@@ -10,7 +10,7 @@ PKG_NAME="youtoo"
 IPK_NAME="${PKG_NAME}_${VERSION}_${ARCH}.ipk"
 ROUTER_HOST="${ROUTER_HOST:-root@192.168.8.1}"
 KEY_DIR="${YOUTOO_KEY_DIR:-$HOME/.config/youtoo}"
-SEC_KEY="$KEY_DIR/usign.sec"
+SEC_KEY="${USIGN_SEC_FILE:-$KEY_DIR/usign.sec}"
 PUB_KEY="$KEY_DIR/usign.pub"
 
 mkdir -p "$FEED_DIR" "$KEY_DIR"
@@ -186,31 +186,27 @@ EOF
 gzip -9 -n -c "$FEED_DIR/Packages" > "$FEED_DIR/Packages.gz"
 
 echo "[5/5] Signing feed with usign..."
-if command -v usign >/dev/null 2>&1; then
-  if [ ! -f "$SEC_KEY" ]; then
-    usign -G -s "$SEC_KEY" -p "$PUB_KEY" -c "youtoo opkg feed"
-    chmod 600 "$SEC_KEY"
-  fi
+if [ -f "$SEC_KEY" ]; then
+  KEY_ID=$(cd "$REPO_ROOT/router" && go run ./cmd/usign -s "$SEC_KEY" -F)
+  (cd "$REPO_ROOT/router" && go run ./cmd/usign -s "$SEC_KEY" -m "$FEED_DIR/Packages" -x "$FEED_DIR/Packages.sig" -p "$FEED_DIR/$KEY_ID")
+  cp "$FEED_DIR/$KEY_ID" "$PUB_KEY" 2>/dev/null || true
+elif command -v usign >/dev/null 2>&1; then
+  usign -G -s "$SEC_KEY" -p "$PUB_KEY" -c "youtoo opkg feed"
+  chmod 600 "$SEC_KEY"
   usign -S -m "$FEED_DIR/Packages" -s "$SEC_KEY" -x "$FEED_DIR/Packages.sig"
   KEY_ID=$(usign -F -p "$PUB_KEY")
+  cp "$PUB_KEY" "$FEED_DIR/$KEY_ID"
 else
-  # Sign via OpenWrt router's /usr/bin/usign (private key stays locally in $KEY_DIR and is shredded from /tmp on router)
-  if [ ! -f "$SEC_KEY" ]; then
-    ssh "$ROUTER_HOST" 'rm -f /tmp/.youtoo.sec /tmp/.youtoo.pub && usign -G -s /tmp/.youtoo.sec -p /tmp/.youtoo.pub -c "youtoo opkg feed"'
-    scp -O "$ROUTER_HOST:/tmp/.youtoo.sec" "$SEC_KEY"
-    scp -O "$ROUTER_HOST:/tmp/.youtoo.pub" "$PUB_KEY"
-    ssh "$ROUTER_HOST" 'rm -f /tmp/.youtoo.sec /tmp/.youtoo.pub'
-    chmod 600 "$SEC_KEY"
-  fi
-  scp -O "$SEC_KEY" "$ROUTER_HOST:/tmp/.youtoo.sec"
-  scp -O "$PUB_KEY" "$ROUTER_HOST:/tmp/.youtoo.pub"
-  scp -O "$FEED_DIR/Packages" "$ROUTER_HOST:/tmp/.youtoo.Packages"
-  KEY_ID=$(ssh "$ROUTER_HOST" 'usign -S -m /tmp/.youtoo.Packages -s /tmp/.youtoo.sec -x /tmp/.youtoo.Packages.sig && usign -F -p /tmp/.youtoo.pub')
-  scp -O "$ROUTER_HOST:/tmp/.youtoo.Packages.sig" "$FEED_DIR/Packages.sig"
-  ssh "$ROUTER_HOST" 'rm -f /tmp/.youtoo.sec /tmp/.youtoo.pub /tmp/.youtoo.Packages /tmp/.youtoo.Packages.sig'
+  # Generate keypair once via router usign (private key stays locally in $KEY_DIR)
+  ssh "$ROUTER_HOST" 'rm -f /tmp/.youtoo.sec /tmp/.youtoo.pub && usign -G -s /tmp/.youtoo.sec -p /tmp/.youtoo.pub -c "youtoo opkg feed"'
+  scp -O "$ROUTER_HOST:/tmp/.youtoo.sec" "$SEC_KEY"
+  scp -O "$ROUTER_HOST:/tmp/.youtoo.pub" "$PUB_KEY"
+  ssh "$ROUTER_HOST" 'rm -f /tmp/.youtoo.sec /tmp/.youtoo.pub'
+  chmod 600 "$SEC_KEY"
+  KEY_ID=$(cd "$REPO_ROOT/router" && go run ./cmd/usign -s "$SEC_KEY" -F)
+  (cd "$REPO_ROOT/router" && go run ./cmd/usign -s "$SEC_KEY" -m "$FEED_DIR/Packages" -x "$FEED_DIR/Packages.sig" -p "$FEED_DIR/$KEY_ID")
 fi
 
-cp "$PUB_KEY" "$FEED_DIR/$KEY_ID"
 printf '%s\n' "$KEY_ID" > "$FEED_DIR/key-id"
 chmod 644 "$FEED_DIR/$KEY_ID" "$FEED_DIR/key-id" "$FEED_DIR/Packages" "$FEED_DIR/Packages.gz" "$FEED_DIR/Packages.sig" "$FEED_DIR/$IPK_NAME"
 

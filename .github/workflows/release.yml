@@ -1,0 +1,107 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (e.g. 1.0.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: router/go.mod
+
+      - name: Run Go tests
+        working-directory: router
+        run: go test -race ./...
+
+      - name: Resolve version
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VER="${{ inputs.version }}"
+            VER="${VER#v}"
+            TAG="v${VER}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            VER="${TAG#v}"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Package Chrome extension archive
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+          (cd extension && zip -r "../youtoo-extension-${VER}.zip" .)
+
+      - name: Build and sign opkg feed
+        env:
+          USIGN_SECRET_KEY: ${{ secrets.USIGN_SECRET_KEY }}
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+          IPK="feed/youtoo_${VER}_aarch64_cortex-a53.ipk"
+
+          if [ -n "$USIGN_SECRET_KEY" ]; then
+            SEC_FILE="$(mktemp)"
+            trap 'rm -f "$SEC_FILE"' EXIT
+            printf '%s\n' "$USIGN_SECRET_KEY" > "$SEC_FILE"
+            chmod 600 "$SEC_FILE"
+            VERSION="$VER" USIGN_SEC_FILE="$SEC_FILE" ./deploy/build-opkg.sh
+
+            if ! git diff --quiet -- feed/ || [ -n "$(git ls-files --others --exclude-standard -- feed/)" ]; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git fetch origin main
+              git checkout -B main origin/main
+              VERSION="$VER" USIGN_SEC_FILE="$SEC_FILE" ./deploy/build-opkg.sh
+              git add feed/
+              if ! git diff --cached --quiet; then
+                git commit -m "chore(feed): publish ${VER} [skip ci]"
+                git push origin main
+              fi
+            fi
+          elif [ -f "$IPK" ] && [ -f "feed/Packages.sig" ] && [ -f "feed/key-id" ]; then
+            echo "USIGN_SECRET_KEY not set; using pre-signed feed/ assets from tag."
+          else
+            echo "::error::USIGN_SECRET_KEY secret is not configured and pre-signed ${IPK} is missing."
+            exit 1
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+          TAG="${{ steps.ver.outputs.tag }}"
+          KEY_ID="$(tr -d ' \r\n' < feed/key-id)"
+          ASSETS=(
+            "feed/youtoo_${VER}_aarch64_cortex-a53.ipk"
+            "feed/Packages"
+            "feed/Packages.gz"
+            "feed/Packages.sig"
+            "feed/key-id"
+            "feed/${KEY_ID}"
+            "youtoo-extension-${VER}.zip"
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$TAG" "${ASSETS[@]}" --title "$TAG" --notes ""
+          fi
